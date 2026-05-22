@@ -20,15 +20,30 @@ pixel critter named **Kuri** (栗, "chestnut") that lives on your Windows deskto
 - **Stays out of the way** — the window is click-through everywhere except over
   Kuri's body, so she never blocks your desktop.
 
-## Run it (from source)
+## Install
+
+Kuri ships as a standalone Windows app — no Node, no repo needed.
+
+- **`Kuri-Setup-<version>.exe`** — installer: Start-menu shortcut, uninstaller,
+  and an optional *launch at startup*.
+- **`Kuri-<version>-portable.exe`** — a single file, no install; double-click to run.
+
+> The builds are unsigned, so Windows SmartScreen warns on first launch —
+> click **More info → Run anyway**. (An Electron app is ~80 MB; that is the
+> bundled Chromium, not a bug.)
+
+## Run from source
 
 ```bash
 npm install     # first time only — downloads Electron
 npm start
 ```
 
-> A packaged `.exe` (no Node required) is planned — see
-> `docs/plans/2026-05-22-v0.2-packaging-roadmap.md`.
+## Build the installers yourself
+
+```bash
+npm run dist    # → dist/Kuri-Setup-<version>.exe  +  dist/Kuri-<version>-portable.exe
+```
 
 ## Controls
 
@@ -38,8 +53,8 @@ npm start
 - **Right-click** Kuri — menu (settings / sleep / wake / recenter / quit)
 - **System tray** (Claude Code icon) — settings, wake, sleep, recenter, quit
 
-Size, walk speed, nap delay, bubble size, wandering, wall-climbing and speech
-bubbles are all adjustable in the **Settings** panel.
+Size, walk speed, nap delay, bubble size, wandering, wall-climbing, speech
+bubbles and launch-on-startup are all adjustable in the **Settings** panel.
 
 ## Built with
 

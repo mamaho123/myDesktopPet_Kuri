@@ -32,6 +32,7 @@ const DEFAULT_SETTINGS = {
   climbWalls: true,   // turn at a screen edge and claw up the wall
   bubbleScale: 1.2,   // size of speech bubble + hearts
   speechBubbles: true,// show speech bubbles at all
+  launchAtStartup: false, // start Kuri automatically when Windows starts
 };
 
 let settings = { ...DEFAULT_SETTINGS };
@@ -62,6 +63,8 @@ function sanitizeSettings(s) {
     bubbleScale: num(s.bubbleScale, DEFAULT_SETTINGS.bubbleScale, 0.8, 2.5),
     speechBubbles: s.speechBubbles === undefined
       ? DEFAULT_SETTINGS.speechBubbles : !!s.speechBubbles,
+    launchAtStartup: s.launchAtStartup === undefined
+      ? DEFAULT_SETTINGS.launchAtStartup : !!s.launchAtStartup,
   };
 }
 
@@ -86,6 +89,14 @@ function saveSettings() {
 function scheduleSave() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { saveTimer = null; saveSettings(); }, 600);
+}
+
+// Reflect the "launch at startup" setting into Windows. Only meaningful for a
+// packaged build - in dev this would register electron.exe (which has no app
+// to open at boot), so it is skipped until Kuri is actually installed.
+function applyLaunchAtStartup() {
+  if (!app.isPackaged) return;
+  app.setLoginItemSettings({ openAtLogin: !!settings.launchAtStartup });
 }
 
 // --- geometry ------------------------------------------------------------
@@ -177,7 +188,7 @@ function openSettings() {
   }
   settingsWin = new BrowserWindow({
     width: 360,
-    height: 596,
+    height: 632,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
@@ -261,12 +272,14 @@ ipcMain.handle('settings:get', () => settings);
 ipcMain.on('settings:update', (_e, partial) => {
   settings = sanitizeSettings({ ...settings, ...partial });
   broadcastSettings();
+  applyLaunchAtStartup();
   scheduleSave();   // debounced - avoid a disk write on every slider tick
 });
 
 ipcMain.on('settings:reset', () => {
   settings = { ...DEFAULT_SETTINGS };
   broadcastSettings();
+  applyLaunchAtStartup();
   saveSettings();
 });
 
@@ -361,6 +374,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => { if (win) win.show(); });
   app.whenReady().then(() => {
     loadSettings();
+    applyLaunchAtStartup();
     createWindow();
     createTray();
     startCursorWatch();

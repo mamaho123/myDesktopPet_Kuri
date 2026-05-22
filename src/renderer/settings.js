@@ -6,7 +6,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const sliders = ['scale', 'groundOffset', 'walkSpeed', 'sleepAfter', 'bubbleScale'];
-  const checks = ['wander', 'climbWalls', 'speechBubbles'];
+  const checks = ['wander', 'climbWalls', 'speechBubbles', 'launchAtStartup'];
   let ready = false;
 
   function render(s) {
@@ -18,6 +18,7 @@
     $('wander').checked = s.wander;
     $('climbWalls').checked = s.climbWalls;
     $('speechBubbles').checked = s.speechBubbles;
+    $('launchAtStartup').checked = s.launchAtStartup;
     $('scaleOut').textContent = Math.round(s.scale * 100) + '%';
     $('groundOut').textContent = s.groundOffset + ' px';
     $('speedOut').textContent = s.walkSpeed + ' px/s';
@@ -35,6 +36,7 @@
       wander: $('wander').checked,
       climbWalls: $('climbWalls').checked,
       speechBubbles: $('speechBubbles').checked,
+      launchAtStartup: $('launchAtStartup').checked,
     };
   }
 

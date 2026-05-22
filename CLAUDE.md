@@ -22,7 +22,13 @@ chestnut color (`#D97757`).
 ```
 npm install      # first time only — downloads Electron
 npm start        # launch Kuri
+npm run dist     # build the shareable installers into dist/
 ```
+
+`npm run dist` (electron-builder) produces an NSIS installer
+(`Kuri-Setup-<version>.exe`) and a portable single-file `.exe` in `dist/` —
+hand someone either one and Kuri runs with no Node and no repo. Builds are
+unsigned (SmartScreen warns once). The build's app icon lives in `build/`.
 
 Quit: tray icon (Claude Code icon, system tray) → **Quit Kuri**, or right-click
 Kuri → **Quit Kuri**.
@@ -37,12 +43,14 @@ src/renderer/index.html   stage + inline pet SVG
 src/renderer/style.css    all animation keyframes
 src/renderer/pet.js       the pet "brain" — state machine, wander, drag, gravity
 src/renderer/settings.*   the settings panel (html / css / js)
+build/                    app icon for the packaged build (electron-builder)
 img/                      official Claude Code icon assets (png / svg / webp)
 docs/                     plans + session logs
 ```
 
 Settings (pet size, ground height, walk speed, nap delay, bubble/emoji size,
-wander, wall-climbing, speech bubbles on/off) are editable in a panel opened
+wander, wall-climbing, speech bubbles on/off, launch-on-startup) are editable
+in a panel opened
 from the tray or Kuri's right-click menu. They persist to `kuri-settings.json`
 in Electron's `userData` folder and apply live.
 
