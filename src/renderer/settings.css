@@ -1,0 +1,70 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+  background: #2b2622;
+  color: #ece4dd;
+  padding: 18px 20px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+h1 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 16px;
+}
+h1 span { color: #d97757; font-weight: 600; }
+
+.row { margin-bottom: 15px; }
+
+.row label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.row output { color: #d97757; font-weight: 700; }
+
+input[type=range] {
+  width: 100%;
+  accent-color: #d97757;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 11px;
+  color: #9a8e84;
+  margin-top: 3px;
+}
+
+.row.check label {
+  justify-content: flex-start;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.row.check input { accent-color: #d97757; cursor: pointer; }
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+button {
+  flex: 1;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: #443c35;
+  color: #ece4dd;
+}
+button:hover { background: #51483f; }
+button.primary { background: #d97757; color: #fff; }
+button.primary:hover { background: #e0875f; }

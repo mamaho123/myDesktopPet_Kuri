@@ -1,0 +1,288 @@
+/* Kuri - all of the pet's looks and animation live here. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;          /* see-through window */
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#stage { position: fixed; inset: 0; }
+
+/* #kuri scales the pet to the size setting and rotates it for wall mode.
+   left / top are positioned by pet.js; the transition makes turns smooth. */
+#kuri {
+  position: absolute;
+  left: 54px;
+  top: 120px;
+  width: 132px;
+  height: 94px;
+  transform-origin: 50% 50%;
+  transform: scale(var(--scale, 0.7)) rotate(var(--rot, 0deg));
+}
+/* The smooth slide+rotate runs only during a turn - not on every resize. */
+#kuri.turning {
+  transition: left 0.42s ease, top 0.42s ease, transform 0.42s ease;
+}
+
+#pet {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+}
+.state-drag #pet { cursor: grabbing; }
+
+#pet-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;                /* let hops / squash spill past the box */
+  transform-origin: 50% 92%;        /* pivot around Kuri's feet */
+}
+
+.body rect,
+.legs rect { fill: #d97757; }       /* the Claude Code terracotta */
+
+.leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.eye {
+  fill: #1a1a1a;                    /* black eyes */
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.09s ease;
+}
+
+/* the eye pair slides as a unit to glance toward the cursor (driven by pet.js) */
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+/* soft contact shadow - floor only */
+#shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 104px;
+  height: 17px;
+  margin-left: -52px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+              rgba(70, 30, 18, 0.34) 0%, rgba(70, 30, 18, 0) 72%);
+  transform-origin: center;
+  z-index: 0;
+}
+.o-wallL #shadow, .o-wallR #shadow, .o-ceil #shadow { display: none; }
+
+/* floating "Zzz" */
+#zzz {
+  position: absolute;
+  top: -8px;
+  left: 92px;
+  font: 700 14px/1 "Segoe UI", system-ui, sans-serif;
+  color: #c56b4a;
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ======================= IDLE ======================= */
+@keyframes breathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50%      { transform: translateY(-2.5px) scale(1.012, 1.022); }
+}
+.state-idle #pet-svg { animation: breathe 2.7s ease-in-out infinite; }
+
+/* a blink can happen in any awake state */
+.blink .eye { transform: scaleY(0.1); }
+
+/* ======================= WALK / CLIMB ======================= */
+@keyframes waddle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-3.5px) rotate(-3.6deg); }
+  50%      { transform: translateY(0) rotate(0deg); }
+  75%      { transform: translateY(-3.5px) rotate(3.6deg); }
+}
+.state-walk #pet-svg { animation: waddle 0.5s ease-in-out infinite; }
+
+@keyframes stepUp   { 0%, 100% { transform: translateY(0); }      50% { transform: translateY(-2.4px); } }
+@keyframes stepDown { 0%, 100% { transform: translateY(-2.4px); } 50% { transform: translateY(0); } }
+.state-walk .leg1, .state-walk .leg3 { animation: stepUp   0.5s ease-in-out infinite; }
+.state-walk .leg2, .state-walk .leg4 { animation: stepDown 0.5s ease-in-out infinite; }
+
+/* ======================= HAPPY (hop) ======================= */
+@keyframes hop {
+  0%   { transform: translateY(0) scale(1, 1); }
+  16%  { transform: translateY(0) scale(1.2, 0.8); }
+  42%  { transform: translateY(-36px) scale(0.88, 1.14); }
+  60%  { transform: translateY(-36px) scale(0.96, 1.05); }
+  84%  { transform: translateY(0) scale(1.18, 0.82); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.state-happy #pet-svg { animation: hop 0.9s ease-in-out; }
+.state-happy .eye { transform: scaleY(0.42) translateY(-0.6px); }  /* ^_^ */
+
+@keyframes hopShadow {
+  0%, 100% { transform: scale(1);    opacity: 0.34; }
+  42%, 60% { transform: scale(0.55); opacity: 0.15; }
+}
+.state-happy #shadow { animation: hopShadow 0.9s ease-in-out; }
+
+/* ======================= DRAG ======================= */
+@keyframes dangle {
+  0%, 100% { transform: rotate(-8deg); }
+  50%      { transform: rotate(8deg); }
+}
+.state-drag #pet-svg { animation: dangle 0.85s ease-in-out infinite; }
+.state-drag .leg { transform: translateY(2.4px); }       /* legs dangle */
+.state-drag #shadow { opacity: 0.12; transform: scale(0.7); }
+
+/* ======================= FALL ======================= */
+.state-fall #pet-svg { transform: scale(0.92, 1.1); }    /* stretch downward */
+.state-fall #shadow { opacity: 0.14; }
+
+/* ======================= LAND (squash) ======================= */
+@keyframes squash {
+  0%   { transform: scale(1.24, 0.76); }
+  45%  { transform: scale(0.95, 1.07); }
+  75%  { transform: scale(1.03, 0.98); }
+  100% { transform: scale(1, 1); }
+}
+.state-land #pet-svg { animation: squash 0.34s ease-out; }
+
+/* ======================= SLEEP ======================= */
+.state-sleep .eye { transform: scaleY(0.1); }
+@keyframes snore {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  50%      { transform: translateY(-2px) rotate(-1.5deg) scale(1.015, 1.02); }
+}
+.state-sleep #pet-svg { animation: snore 3.8s ease-in-out infinite; }
+@keyframes zzzFloat {
+  0%   { opacity: 0;    transform: translateY(6px) scale(0.7); }
+  35%  { opacity: 0.95; }
+  100% { opacity: 0;    transform: translateY(-18px) scale(1.15); }
+}
+.state-sleep #zzz { animation: zzzFloat 3.4s ease-in-out infinite; }
+
+/* =================== IDLE ACTIONS (one-shot fidgets) =================== */
+/* These run on #pet-svg and briefly replace the idle breathe; pet.js adds
+   the class, then removes it so breathe resumes. Placed after the idle rule
+   so they win on equal specificity. */
+
+/* sit - body lowers toward the planted feet, then rises */
+@keyframes sit {
+  0%   { transform: scale(1, 1); }
+  14%  { transform: scale(1.12, 0.74); }
+  86%  { transform: scale(1.1, 0.78); }
+  100% { transform: scale(1, 1); }
+}
+.act-sit #pet-svg { animation: sit 2.6s ease-in-out; }
+
+/* stretch - reaches tall, settles wide, back to normal */
+@keyframes petStretch {
+  0%   { transform: scale(1, 1); }
+  34%  { transform: scale(0.9, 1.16); }
+  64%  { transform: scale(1.13, 0.9); }
+  100% { transform: scale(1, 1); }
+}
+.act-stretch #pet-svg { animation: petStretch 1.15s ease-in-out; }
+
+/* wiggle - a quick shimmy about the feet */
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  18%      { transform: rotate(-7deg); }
+  40%      { transform: rotate(6deg); }
+  62%      { transform: rotate(-5deg); }
+  82%      { transform: rotate(4deg); }
+}
+.act-wiggle #pet-svg { animation: wiggle 0.76s ease-in-out; }
+
+/* ======================= PET (being petted) ======================= */
+@keyframes petSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+.state-pet #pet-svg { animation: petSway 1.15s ease-in-out infinite; }
+.state-pet .eye { transform: scaleY(0.42) translateY(-0.6px); }   /* ^_^ */
+
+/* a heart drifting up while she is petted */
+#hearts {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  /* size decoupled from the pet's --scale, then tuned by --bubble-scale */
+  font-weight: 700;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: calc(17px / var(--scale, 0.7) * var(--bubble-scale, 1.2));
+  line-height: 1;
+  color: #e96a8b;
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+@keyframes heartFloat {
+  0%   { opacity: 0;    transform: translate(-50%, 6px)   scale(0.5); }
+  30%  { opacity: 0.95; transform: translate(-50%, -2px)  scale(1); }
+  100% { opacity: 0;    transform: translate(-50%, -22px) scale(1.15); }
+}
+.state-pet #hearts { animation: heartFloat 1.4s ease-in-out infinite; }
+
+/* ======================= THROW (flung) ======================= */
+@keyframes tumble { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.state-throw #pet-svg {
+  transform-origin: 50% 50%;
+  animation: tumble 0.5s linear infinite;
+}
+.state-throw #shadow { opacity: 0.12; }
+
+/* ======================= SPEECH BUBBLE ======================= */
+#bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 6px);            /* sits above her head, grows upward */
+  /* size decoupled from the pet's --scale, then tuned by --bubble-scale */
+  font-weight: 600;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: calc(13px / var(--scale, 0.7) * var(--bubble-scale, 1.2));
+  line-height: 1.25;
+  padding: 0.3em 0.62em;
+  background: #fff7f0;
+  color: #5a3a2c;
+  border: 1.5px solid #e6c9b6;
+  border-radius: 0.72em;
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  z-index: 4;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+#bubble::after {                       /* little downward tail */
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.32em;
+  width: 0.5em;
+  height: 0.5em;
+  background: #fff7f0;
+  border-right: 1.5px solid #e6c9b6;
+  border-bottom: 1.5px solid #e6c9b6;
+  transform: translateX(-50%) rotate(45deg);
+}
+@keyframes bubblePop {
+  0%   { opacity: 0; transform: translate(-50%, 4px) scale(0.5); }
+  10%  { opacity: 1; transform: translate(-50%, 0)   scale(1); }
+  86%  { opacity: 1; transform: translate(-50%, 0)   scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -3px) scale(0.92); }
+}
+#bubble.show { animation: bubblePop 2.3s ease-in-out; }

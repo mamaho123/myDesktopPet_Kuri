@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Kuri - Settings</title>
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <h1>Kuri <span>settings</span></h1>
+
+  <div class="row">
+    <label>Size <output id="scaleOut"></output></label>
+    <input type="range" id="scale" min="0.4" max="1.6" step="0.05" />
+  </div>
+
+  <div class="row">
+    <label>Ground height <output id="groundOut"></output></label>
+    <input type="range" id="groundOffset" min="0" max="300" step="2" />
+    <p class="hint">Raise this if Kuri sits behind the taskbar.</p>
+  </div>
+
+  <div class="row">
+    <label>Walk speed <output id="speedOut"></output></label>
+    <input type="range" id="walkSpeed" min="10" max="160" step="2" />
+  </div>
+
+  <div class="row">
+    <label>Nap after <output id="sleepOut"></output></label>
+    <input type="range" id="sleepAfter" min="5" max="300" step="1" />
+  </div>
+
+  <div class="row">
+    <label>Bubble &amp; emoji size <output id="bubbleOut"></output></label>
+    <input type="range" id="bubbleScale" min="0.8" max="2.5" step="0.05" />
+  </div>
+
+  <div class="row check">
+    <label><input type="checkbox" id="wander" /> Let Kuri wander on her own</label>
+  </div>
+
+  <div class="row check">
+    <label><input type="checkbox" id="climbWalls" /> Let Kuri claw up the screen edges</label>
+  </div>
+
+  <div class="row check">
+    <label><input type="checkbox" id="speechBubbles" /> Show Kuri's speech bubbles</label>
+  </div>
+
+  <div class="buttons">
+    <button id="reset">Reset to defaults</button>
+    <button id="close" class="primary">Close</button>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

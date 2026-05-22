@@ -1,0 +1,15 @@
+{
+  "name": "claude-pet",
+  "productName": "Kuri",
+  "version": "0.1.0",
+  "description": "Kuri - a cute desktop pet shaped like the Claude Code icon.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "author": "Chayut & Kaede",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

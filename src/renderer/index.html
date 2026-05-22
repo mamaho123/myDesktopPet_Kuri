@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Kuri</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- #stage carries the orientation class: o-floor / o-wallL / o-wallR -->
+  <div id="stage" class="o-floor">
+    <!-- #kuri scales + rotates the whole pet as one unit. -->
+    <div id="kuri">
+      <div id="zzz">z&#183;z&#183;Z</div>
+      <div id="hearts">&#9829;</div>
+      <div id="bubble"></div>
+
+      <!-- The Claude Code icon, rebuilt as separate body / eye / leg groups
+           so each part can be animated independently.
+           The state-* class lives on #kuri (see pet.js setState) so #zzz /
+           #hearts / #bubble can be reached by `.state-x` selectors too. -->
+      <div id="pet">
+        <svg id="pet-svg" viewBox="0 3.5 24 17" xmlns="http://www.w3.org/2000/svg" aria-label="Kuri">
+          <g class="legs">
+            <rect class="leg leg1" x="4.487" y="17.079" width="1.513" height="2.921" />
+            <rect class="leg leg2" x="7.488" y="17.079" width="1.512" height="2.921" />
+            <rect class="leg leg3" x="15"    y="17.079" width="1.513" height="2.921" />
+            <rect class="leg leg4" x="18"    y="17.079" width="1.513" height="2.921" />
+          </g>
+          <g class="body">
+            <rect x="3"  y="5"      width="18" height="12.079" />
+            <rect x="0"  y="10.95"  width="3"  height="3.1" />
+            <rect x="21" y="10.949" width="3"  height="3.102" />
+          </g>
+          <g class="eyes">
+            <rect class="eye eye-l" x="6"     y="8.102" width="1.488" height="2.847" />
+            <rect class="eye eye-r" x="16.51" y="8.102" width="1.49"  height="2.847" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="shadow"></div>
+    </div>
+  </div>
+
+  <script src="pet.js"></script>
+</body>
+</html>
